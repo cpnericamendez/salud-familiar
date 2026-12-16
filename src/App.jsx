@@ -402,6 +402,12 @@ export default function App() {
       tmrwAppts.forEach(a  => { const mb = data.members.find(m=>m.id===a.memberId); msg += `🟡 MAÑANA: ${a.title} (${mb?.name}) · `; });
       vacAlerts.forEach(v  => { msg += `💉 Vacuna ${v.days===0?"HOY":"MAÑANA"}: ${v.vaccine} (${v.memberName}) · `; });
       setToastMsg(msg.slice(0,-3));
+      // Sonar una sola vez por día en este dispositivo
+      const today = localToday();
+      if (isNewDay(localStorage.getItem("sfv_lastAlert"), today)) {
+        playTone();
+        localStorage.setItem("sfv_lastAlert", today);
+      }
     }
   }, [synced, data.appointments, data.appliedVaccines]);
 
@@ -674,6 +680,35 @@ export default function App() {
 
         {/* ══ HOME ══ */}
         {page==="home"&&<>
+          {/* Agenda de hoy / mañana */}
+          {(()=>{
+            const today = localToday();
+            const tmrwD = new Date(); tmrwD.setDate(tmrwD.getDate()+1);
+            const tomorrow = `${tmrwD.getFullYear()}-${String(tmrwD.getMonth()+1).padStart(2,"0")}-${String(tmrwD.getDate()).padStart(2,"0")}`;
+            const {hoy,manana} = upcomingAppointments(data.appointments, today, tomorrow);
+            if(!hoy.length && !manana.length) return null;
+            const row = (a,label,col)=>{
+              const mb=data.members.find(m=>m.id===a.memberId);
+              return (
+                <div key={a.id} style={S.alertRow}>
+                  <span style={{fontSize:18}}>{mb?.avatar||"👤"}</span>
+                  <div style={{flex:1}}>
+                    <span style={{fontWeight:600,fontSize:13}}>{a.title}</span>
+                    <span style={{fontSize:12,color:"#888"}}> · {mb?.name}{a.time?` · ${a.time}`:""}</span>
+                  </div>
+                  <span style={{...S.badge,background:col}}>{label}</span>
+                </div>
+              );
+            };
+            return (
+              <div style={{...S.alertBox,background:"#FFF7ED",borderColor:"#F2CC8F"}}>
+                <div style={{...S.alertHd,color:"#B9770E"}}>📅 Agenda</div>
+                {hoy.map(a=>row(a,"HOY","#E07A5F"))}
+                {manana.map(a=>row(a,"MAÑANA","#C9A96E"))}
+              </div>
+            );
+          })()}
+
           {/* Smart Input */}
           <SmartInput members={data.members} onSaveAppt={a=>setDataTS(d=>({...d,appointments:[...d.appointments,{...a,id:Date.now()}]}))} onSaveConsult={c=>setDataTS(d=>({...d,consultations:[...d.consultations,{...c,id:Date.now()}]}))}/>
 
