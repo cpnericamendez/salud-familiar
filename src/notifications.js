@@ -110,6 +110,7 @@ export function primeAudio() {
 export function playTone() {
   try {
     if (_audioCtx && _audioCtx.state !== "closed") {
+      if (_audioCtx.state === "suspended") _audioCtx.resume();
       const osc = _audioCtx.createOscillator();
       const gain = _audioCtx.createGain();
       osc.type = "sine";

@@ -390,7 +390,7 @@ export default function App() {
 
   // ── Daily appointment reminder check ──
   useEffect(() => {
-    if (!synced) return;
+    if (!synced || !unlocked) return;
     const todayAppts = data.appointments.filter(a => daysUntil(a.date) === 0);
     const tmrwAppts  = data.appointments.filter(a => daysUntil(a.date) === 1);
     const vacAlerts  = data.members.flatMap(m =>
@@ -409,7 +409,7 @@ export default function App() {
         localStorage.setItem("sfv_lastAlert", today);
       }
     }
-  }, [synced, data.appointments, data.appliedVaccines]);
+  }, [synced, unlocked, data.appointments, data.appliedVaccines]);
 
   // ── Wrap setData to always stamp a timestamp ──
   function setDataTS(updater) {
