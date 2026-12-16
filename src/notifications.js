@@ -68,3 +68,21 @@ export function buildICS({ uid, title, description = "", location = "", date, ti
 
   return lines.join("\r\n") + "\r\n";
 }
+
+// ─────────────────────────────────────────────────────────────
+//  Agenda del día y disparo "una vez por día"
+// ─────────────────────────────────────────────────────────────
+
+// true si todavía no se mostró el aviso en el día `today` ("YYYY-MM-DD").
+export function isNewDay(lastShown, today) {
+  return lastShown !== today;
+}
+
+// Separa los turnos de hoy y mañana a partir del campo `date` exacto.
+export function upcomingAppointments(appointments, today, tomorrow) {
+  const list = appointments || [];
+  return {
+    hoy: list.filter(a => a.date === today),
+    manana: list.filter(a => a.date === tomorrow),
+  };
+}

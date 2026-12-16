@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildICS } from "./notifications.js";
+import { buildICS, isNewDay, upcomingAppointments } from "./notifications.js";
 
 describe("buildICS", () => {
   it("evento con hora: DTSTART local flotante y alarma a las 08:00 del día", () => {
@@ -24,5 +24,20 @@ describe("buildICS", () => {
   it("usa CRLF entre líneas", () => {
     const ics = buildICS({ uid: "4", title: "X", description: "", location: "", date: "2026-01-05", time: "" });
     expect(ics).toContain("\r\n");
+  });
+});
+
+describe("isNewDay", () => {
+  it("true cuando cambió el día", () => expect(isNewDay("2026-12-15", "2026-12-16")).toBe(true));
+  it("false el mismo día", () => expect(isNewDay("2026-12-16", "2026-12-16")).toBe(false));
+  it("true si nunca se mostró", () => expect(isNewDay(null, "2026-12-16")).toBe(true));
+});
+
+describe("upcomingAppointments", () => {
+  const appts = [{ id: 1, date: "2026-12-16" }, { id: 2, date: "2026-12-17" }, { id: 3, date: "2026-12-20" }];
+  it("separa hoy y mañana", () => {
+    const r = upcomingAppointments(appts, "2026-12-16", "2026-12-17");
+    expect(r.hoy.map(a => a.id)).toEqual([1]);
+    expect(r.manana.map(a => a.id)).toEqual([2]);
   });
 });
