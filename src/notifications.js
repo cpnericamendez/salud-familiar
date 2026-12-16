@@ -86,3 +86,57 @@ export function upcomingAppointments(appointments, today, tomorrow) {
     manana: list.filter(a => a.date === tomorrow),
   };
 }
+
+// ─────────────────────────────────────────────────────────────
+//  Helpers de navegador: sonido, vibración y descarga
+//  (todos tolerantes a navegadores sin soporte: no lanzan)
+// ─────────────────────────────────────────────────────────────
+
+let _audioCtx = null;
+
+// Crea o reanuda el contexto de audio. Debe llamarse desde un gesto del
+// usuario (el toque del PIN), porque los navegadores bloquean el audio
+// hasta que hay una interacción.
+export function primeAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_audioCtx) _audioCtx = new AC();
+    if (_audioCtx.state === "suspended") _audioCtx.resume();
+  } catch (_) { /* sin audio: seguimos */ }
+}
+
+// Reproduce un bip corto y vibra el teléfono, si se puede.
+export function playTone() {
+  try {
+    if (_audioCtx && _audioCtx.state !== "closed") {
+      const osc = _audioCtx.createOscillator();
+      const gain = _audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      const t = _audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      osc.connect(gain).connect(_audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.32);
+    }
+  } catch (_) { /* sin audio: seguimos */ }
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) { /* sin vibración */ }
+}
+
+// Dispara la descarga de un archivo .ics en el navegador.
+export function downloadICS(filename, icsString) {
+  try {
+    const blob = new Blob([icsString], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (_) { /* sin descarga: seguimos */ }
+}

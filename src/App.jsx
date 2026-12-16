@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { db } from "./firebase.js";
 import { doc, onSnapshot, setDoc, getDoc } from "firebase/firestore";
+import { buildICS, isNewDay, upcomingAppointments, primeAudio, playTone, downloadICS } from "./notifications.js";
 
 const COLORS = ["#E07A5F","#3D405B","#81B29A","#F2CC8F","#6A8EAE","#C9A96E","#7D6B8A","#5B8C5A","#D4878A","#4A90A4"];
 const AVATARS = ["👩","👨","👦","👧","👶","🧒","🧓","👴","👵","🧑"];
@@ -2806,6 +2807,7 @@ function PinLock({ onUnlock }) {
     const stored = localStorage.getItem("sfv_pin") || DEFAULT_PIN;
     if(p === stored) {
       setError(false);
+      primeAudio();
       onUnlock();
     } else {
       setError(true);
