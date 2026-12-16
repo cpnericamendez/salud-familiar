@@ -1122,6 +1122,19 @@ export default function App() {
                           });
                           setModal("consult");
                         }}>📋 Consulta</button>}
+                      {!past&&<button style={S.iBtnSm} title="Agregar al calendario del celular con alarma"
+                        onClick={()=>{
+                          const mb=data.members.find(m=>m.id===a.memberId);
+                          const ics=buildICS({
+                            uid:String(a.id),
+                            title:`${a.title}${mb?` (${mb.name})`:""}`,
+                            description:[a.specialist,a.notes].filter(Boolean).join(" — "),
+                            location:a.location||"",
+                            date:a.date,
+                            time:a.time||"",
+                          });
+                          downloadICS(`turno-${a.id}.ics`, ics);
+                        }}>📅</button>}
                       <button style={S.iBtnSm} onClick={()=>{setEditItem(a);setModal("appt");}}>✏️</button>
                       <button style={S.iBtnSm} onClick={()=>delAppt(a.id)}>🗑️</button>
                     </div>
